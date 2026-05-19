@@ -62,6 +62,70 @@ When recording starts, Diff Tracker:
 3. Serves virtual inline/original documents
 4. Keeps tree, decorations, CodeLens, and WebView in sync
 
+## AI Agent Integration
+
+Diff Tracker exposes a **public API** that AI coding agents (Kilo code, Cursor, Copilot, etc.) can call programmatically to automate the recording lifecycle. The user then reviews and approves/rejects changes **manually** through Diff Tracker's UI.
+
+**Principle**: AI Agent controls start/stop recording. User controls review decisions.
+
+### Quick Start for AI Agents
+
+```typescript
+// 1. Activate the extension and get the API
+const dt = vscode.extensions.getExtension('Wizyoung.diff-tracker');
+const api = await dt.activate();
+
+// 2. Start recording (silent: no popup)
+api.startRecording({ silent: true });
+
+// 3. Wait for baseline snapshot to be captured
+api.onDidChangeBaselineState((state) => {
+  if (state === 'ready') {
+    // 4. Make code edits — they will be auto-tracked
+    // ... WorkspaceEdits, file creates/deletes, etc. ...
+  }
+});
+
+// 5. When user finishes reviewing, stop recording
+api.stopRecording({ silent: true });
+```
+
+### API Reference
+
+| Method | Signature | Description |
+|--------|-----------|-------------|
+| `startRecording` | `(options?: { silent?: boolean }) => void` | Capture baseline & begin tracking. `silent: true` suppresses popup. |
+| `stopRecording` | `(options?: { silent?: boolean }) => void` | Stop tracking. `silent: true` suppresses popup. |
+| `isRecording` | `() => boolean` | Whether recording is active. |
+| `getBaselineState` | `() => 'idle' \| 'building' \| 'ready'` | Wait for `'ready'` before editing. |
+| `getTrackedChanges` | `() => FileDiff[]` | List all files with detected changes. |
+| `getChangeBlocks` | `(filePath: string) => ChangeBlock[]` | Change blocks for a specific file. |
+
+**Events**: `onDidChangeRecordingState`, `onDidTrackChanges`, `onDidChangeBaselineState`.
+
+### Agent Rule Template
+
+Add this rule to your AI agent's configuration so it automatically uses Diff Tracker when making code changes:
+
+```markdown
+## Diff Tracker Integration
+
+Before making any code edits:
+1. Call `vscode.extensions.getExtension('Wizyoung.diff-tracker').activate()` to get the API.
+2. Call `api.startRecording({ silent: true })`.
+3. Wait for `onDidChangeBaselineState` to fire `'ready'` — baseline snapshot is now captured.
+4. Proceed with code edits (WorkspaceEdits, file operations, etc.).
+5. After all edits are complete, call `api.stopRecording({ silent: true })`.
+6. The user will review changes manually through Diff Tracker's UI (WebView, CodeLens, tree view).
+
+IMPORTANT:
+- `diffTracker.defaultOpenMode` should be set to `'webview'` for best review experience.
+- Do NOT call `keepBlock`, `revertBlock`, `keepAllChangesInFile`, or `revertFile` programmatically.
+  The user makes approve/reject decisions manually via the Diff Tracker UI.
+```
+
+Full documentation: [docs/AI_AGENT_RULES.md](./docs/AI_AGENT_RULES.md)
+
 ## Installation
 
 ### From VSIX
@@ -73,8 +137,8 @@ When recording starts, Diff Tracker:
 
 ### Development
 1. Clone the repository
-2. Run npm install
-3. Run npm run compile
+2. Run pnpm install
+3. Run pnpm run compile
 4. Press F5 to launch the Extension Development Host
 
 ## Requirements
@@ -168,6 +232,8 @@ You can toggle display/highlight settings in the sidebar **Settings** panel, and
 - Reuse snapshot filtering in watcher updates to avoid tracking binary/oversized files
 - Clear pre-seeded empty baseline for non-trackable created files in watcher flow
 
-## License
+### 0.5.3
+- Expose public API to help AI Agent auto record
 
+## License
 MIT
