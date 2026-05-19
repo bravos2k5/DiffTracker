@@ -4,4 +4,6 @@ out
 .vscode-test
 .DS_Store
 dummy_test
+.kilo/
+*.vsix
 

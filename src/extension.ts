@@ -11,6 +11,8 @@ import { SettingsTreeDataProvider } from './settingsTreeView';
 import { WebviewDiffPanel } from './webviewDiffPanel';
 import { WatchExcludePanel } from './watchExcludePanel';
 import { createInlineDiffUri } from './utils/inlineDiffUri';
+import { DiffTrackerApi } from './api';
+import { DiffTrackerApiImpl } from './apiImpl';
 
 let diffTracker: DiffTracker;
 let decorationManager: DecorationManager;
@@ -52,7 +54,7 @@ function getDefaultOpenMode(): DefaultOpenMode {
     return 'webview';
 }
 
-export function activate(context: vscode.ExtensionContext) {
+export function activate(context: vscode.ExtensionContext): DiffTrackerApi {
 
     // Initialize services
     diffTracker = new DiffTracker();
@@ -579,6 +581,10 @@ export function activate(context: vscode.ExtensionContext) {
     // Register disposables
     context.subscriptions.push(statusBarManager);
     context.subscriptions.push(originalContentProvider);
+
+    // Create and return the public API
+    const api = new DiffTrackerApiImpl(diffTracker);
+    return api;
 }
 
 export function deactivate() {

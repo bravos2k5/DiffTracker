@@ -2,7 +2,7 @@
   "name": "diff-tracker",
   "displayName": "Diff Tracker",
   "description": "Visual file diff tracking - record and display changes in real-time",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "publisher": "Wizyoung",
   "author": "Wizyoung",
   "icon": "resources/marketplace-icon.png",
@@ -318,29 +318,30 @@
     ]
   },
   "scripts": {
-    "vscode:prepublish": "npm run compile",
-    "compile": "tsc -p ./ && npm run build:webview",
+		"vscode:prepublish": "pnpm run compile",
+		"compile": "tsc -p ./ && pnpm run build:webview",
     "build:webview": "node esbuild.webview.js",
     "watch": "tsc -watch -p ./",
-    "pretest": "npm run compile",
+		"pretest": "pnpm run compile",
     "test:webview-anchors": "node test/webview-annotation-mapping.mjs",
     "test:similarity-pairing": "node test/similarity-pairing.mjs",
-    "lint": "eslint src --ext ts",
-    "package": "vsce package"
+		"lint": "eslint src --ext ts",
+		"package": "vsce package --no-dependencies",
+		"build:vsix": "pnpm run compile && pnpm run package"
   },
   "devDependencies": {
-    "@types/node": "^20.x",
+    "@types/node": "^25.9.0",
     "@types/vscode": "^1.80.0",
-    "@typescript-eslint/eslint-plugin": "^6.x",
-    "@typescript-eslint/parser": "^6.x",
-    "@vscode/vsce": "^2.22.0",
-    "esbuild": "^0.27.2",
-    "eslint": "^8.x",
-    "typescript": "^5.2.0"
+    "@typescript-eslint/eslint-plugin": "^8.59.4",
+    "@typescript-eslint/parser": "^8.59.4",
+    "@vscode/vsce": "^3.9.1",
+    "esbuild": "^0.28.0",
+    "eslint": "^10.4.0",
+    "typescript": "^6.0.3"
   },
   "dependencies": {
-    "@pierre/diffs": "^1.0.10",
-    "diff": "^8.0.3",
-    "ignore": "^5.3.2"
+    "@pierre/diffs": "^1.1.22",
+    "diff": "^9.0.0",
+    "ignore": "^7.0.5"
   }
 }
